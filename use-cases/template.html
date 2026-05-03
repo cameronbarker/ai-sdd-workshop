@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>End-to-End Feature Flow Template</title>
+  <style>
+    :root {
+      --bg: #f3f6f8;
+      --surface: #ffffff;
+      --ink: #10212d;
+      --muted: #5a6b78;
+      --line: #d4dfe8;
+      --forward: #0f766e;
+      --forward-soft: #d8f3ef;
+      --loop: #b45309;
+      --loop-soft: #ffedd5;
+      --fail: #b91c1c;
+      --fail-soft: #fee2e2;
+      --gate: #1d4ed8;
+      --gate-soft: #dbeafe;
+      --shadow: 0 10px 24px rgba(16, 33, 45, 0.08);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --content: 1240px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
+      background: radial-gradient(circle at top left, #e8f9f5 0%, var(--bg) 35%) fixed;
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    .wrap { max-width: var(--content); margin: 0 auto; padding: 2rem 1rem 4rem; }
+    h1, h2, h3 { margin: 0; line-height: 1.2; }
+    h1 { font-size: clamp(1.8rem, 4vw, 2.7rem); }
+    h2 { font-size: clamp(1.2rem, 2.2vw, 1.75rem); margin-bottom: 0.9rem; }
+    h3 { font-size: 1rem; }
+    p { margin: 0; }
+
+    .hero {
+      background: linear-gradient(145deg, #0f172a 0%, #154467 58%, #0f766e 100%);
+      color: #f8fbff;
+      border-radius: 16px;
+      padding: clamp(1.2rem, 3.5vw, 2.2rem);
+      box-shadow: var(--shadow);
+    }
+
+    .hero p { margin-top: 0.7rem; color: #d9e9f3; max-width: 78ch; }
+    .rule {
+      margin-top: 0.9rem;
+      border-left: 5px solid #fbbf24;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-sm);
+      padding: 0.8rem 0.9rem;
+      font-weight: 650;
+    }
+
+    .section {
+      margin-top: 1rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .small { color: var(--muted); font-size: 0.95rem; }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.75rem 0 0.25rem; }
+    .chip {
+      border-radius: 999px;
+      padding: 0.22rem 0.62rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid;
+      white-space: nowrap;
+    }
+    .chip.forward { background: var(--forward-soft); border-color: #7dd3c6; color: #0a5e57; }
+    .chip.loop { background: var(--loop-soft); border-color: #fdba74; color: #9a3412; }
+    .chip.fail { background: var(--fail-soft); border-color: #fca5a5; color: #991b1b; }
+    .chip.gate { background: var(--gate-soft); border-color: #93c5fd; color: #1d4ed8; }
+
+    .state-grid {
+      margin-top: 0.75rem;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(220px, 1fr));
+      gap: 0.65rem;
+    }
+
+    .state {
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--forward);
+      border-radius: var(--radius-sm);
+      background: #fcfefe;
+      padding: 0.7rem;
+      min-height: 82px;
+    }
+
+    .state.gate { border-left-color: var(--gate); background: #f8fbff; }
+    .state p { margin-top: 0.35rem; font-size: 0.9rem; color: #2a3c4a; }
+
+    .transitions {
+      margin-top: 0.85rem;
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    .transition {
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 0.7rem;
+      border: 1px solid;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .transition.forward { background: var(--forward-soft); border-color: #7dd3c6; color: #0f5f58; }
+    .transition.loop { background: var(--loop-soft); border-color: #fdba74; color: #9a3412; }
+    .transition.fail { background: var(--fail-soft); border-color: #fca5a5; color: #991b1b; }
+
+    .lanes { display: grid; gap: 0.65rem; }
+    .lane {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+    .lane-role { background: #ecf5fb; border-right: 1px solid var(--line); padding: 0.7rem; font-weight: 700; }
+    .lane-work { padding: 0.7rem; }
+
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.65rem; }
+    .card { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 0.75rem; background: #fbfdff; }
+
+    .artifact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0.65rem; }
+    .artifact { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 0.75rem; background: #fcfeff; }
+    .artifact ul { margin: 0.45rem 0 0; padding-left: 1rem; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { border: 1px solid var(--line); padding: 0.55rem; text-align: left; vertical-align: top; }
+    th { background: #eff6ff; color: #1e3a8a; }
+
+    .paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.75rem; }
+    .seatbelt-layers { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0.65rem; }
+    .layer { border: 1px solid var(--line); border-left: 6px solid; border-radius: var(--radius-sm); padding: 0.75rem; background: #fcfeff; }
+    .layer h3 { margin-bottom: 0.45rem; }
+    .layer p { font-size: 0.9rem; color: #2a3c4a; }
+    .layer ul { margin: 0.45rem 0 0; padding-left: 1rem; }
+    .layer.gov { border-left-color: #1d4ed8; background: #eff6ff; }
+    .layer.plan { border-left-color: #7c3aed; background: #f5f3ff; }
+    .layer.exec { border-left-color: #b45309; background: #fff7ed; }
+    .layer.release { border-left-color: #0f766e; background: #ecfdf5; }
+
+    .seatbelt-map { margin-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+    .step-node { border: 1px solid var(--line); border-radius: 999px; padding: 0.3rem 0.62rem; font-size: 0.86rem; font-weight: 700; background: #f8fafc; }
+    .step-node.gov { background: #dbeafe; border-color: #93c5fd; }
+    .step-node.plan { background: #ede9fe; border-color: #c4b5fd; }
+    .step-node.exec { background: #ffedd5; border-color: #fdba74; }
+    .step-node.release { background: #d1fae5; border-color: #86efac; }
+
+    .path { border: 1px solid; border-radius: var(--radius-sm); padding: 0.75rem; }
+    .path.bad { background: var(--fail-soft); border-color: #fca5a5; }
+    .path.good { background: #dcfce7; border-color: #86efac; }
+    .path ul { margin: 0.5rem 0 0; padding-left: 1rem; }
+
+    .final-rule {
+      margin-top: 1rem;
+      border: 2px solid #134e4a;
+      background: #ecfdf5;
+      border-radius: var(--radius);
+      padding: 1rem;
+      font-weight: 700;
+      font-size: clamp(1rem, 2vw, 1.18rem);
+    }
+
+    @media (max-width: 980px) {
+      .state-grid { grid-template-columns: repeat(2, minmax(220px, 1fr)); }
+    }
+
+    @media (max-width: 760px) {
+      .lane { grid-template-columns: 1fr; }
+      .lane-role { border-right: 0; border-bottom: 1px solid var(--line); }
+      .state-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <h1>End-to-End Feature Flow Template</h1>
+      <p>This template shows how a feature moves from vague idea to shipped software when the team drives and AI implements bounded work.</p>
+      <p>The lifecycle is state-driven, not linear. Jira controls planning and traceability, GitHub controls implementation governance, and humans keep authority over intent, constraints, risk, and release decisions.</p>
+      <div class="rule">AI writes code only inside bounded, reviewed work. The team owns intent, constraints, judgment, and release.</div>
+    </section>
+
+    <section class="section">
+      <h2>1) State + Transitions Lifecycle Model</h2>
+      <p class="small">Forward movement, rework loops, and failure paths are explicit.</p>
+      <div class="legend">
+        <span class="chip forward">Forward Flow</span>
+        <span class="chip loop">Rework Loop</span>
+        <span class="chip fail">Failure Path</span>
+        <span class="chip gate">Human Gate</span>
+      </div>
+
+      <div class="state-grid" aria-label="Lifecycle states">
+        <article class="state"><h3>Problem Intake</h3><p>Product outcomes + non-goals captured in Jira Epic.</p></article>
+        <article class="state"><h3>Spec Draft (v0.x)</h3><p>Drafted with Product/UX/Eng input, AI may assist drafting.</p></article>
+        <article class="state gate"><h3>Spec Approved (v1.0)</h3><p>Spec Review Gate passed by Product, UX, Engineering Lead.</p></article>
+        <article class="state"><h3>Plan Created</h3><p>Technical plan defines architecture boundaries and risks.</p></article>
+        <article class="state gate"><h3>Stories Ready (Definition of Ready)</h3><p>Acceptance criteria clear, no ambiguity, bounded scope.</p></article>
+        <article class="state"><h3>In Implementation</h3><p>AI + engineers work one Jira Story at a time.</p></article>
+        <article class="state"><h3>PR Open</h3><p>Draft PR linked to story, scoped to single objective.</p></article>
+        <article class="state gate"><h3>PR Reviewed</h3><p>Code/test/design fit assessed by engineers.</p></article>
+        <article class="state"><h3>Merged</h3><p>Code enters main after pass criteria are met.</p></article>
+        <article class="state"><h3>Flagged Deploy</h3><p>Deployed behind feature flag for controlled activation.</p></article>
+        <article class="state"><h3>Staged Rollout</h3><p>Canary/ramped exposure with rollback criteria.</p></article>
+        <article class="state gate"><h3>Release Validation</h3><p>UX + Product + metrics validation on real behavior.</p></article>
+        <article class="state"><h3>Production Stable</h3><p>Feature is stable at target exposure and supportable.</p></article>
+        <article class="state"><h3>Spec Updated (v1.x)</h3><p>Post-release learning and incident outcomes reflected.</p></article>
+      </div>
+
+      <div class="transitions" aria-label="Lifecycle transitions">
+        <div class="transition forward">Forward: Problem Intake -> Spec Draft -> Spec Approved -> Plan Created -> Stories Ready -> In Implementation -> PR Open -> PR Reviewed -> Merged -> Flagged Deploy -> Staged Rollout -> Release Validation -> Production Stable -> Spec Updated</div>
+        <div class="transition loop">Rework Loop: Spec Review fail -> Clarify -> Spec Draft (v0.x)</div>
+        <div class="transition loop">Rework Loop: PR Review fail -> In Implementation -> PR Open</div>
+        <div class="transition loop">Rework Loop: UX Validation fail -> UX Discovery -> Spec Updated -> new Story -> In Implementation</div>
+        <div class="transition fail">Failure Path: Production issue -> Rollback/Hotfix -> Root Cause -> Spec + Tests Updated (v1.x)</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>2) Explicit Lifecycle Steps Added</h2>
+      <div class="cards">
+        <article class="card"><h3>Definition of Ready</h3><p class="small">Between plan and implementation. Criteria: testable acceptance criteria, no unresolved ambiguity, bounded scope, dependencies identified.</p></article>
+        <article class="card"><h3>Staged Rollout</h3><p class="small">Feature flag on by segment/ramp, canary monitoring, explicit rollback threshold defined before rollout.</p></article>
+        <article class="card"><h3>Post-Release Metrics Check</h3><p class="small">Validate success metrics, error rates, and user behavior against acceptance criteria.</p></article>
+        <article class="card"><h3>Incident / Regression Handling</h3><p class="small">Rollback or hotfix, root-cause analysis, then update spec and tests to prevent recurrence.</p></article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>3) Merge vs Release Separation</h2>
+      <div class="cards">
+        <article class="card"><h3>Merge</h3><p class="small">PR approved; code enters main.</p></article>
+        <article class="card"><h3>Flagged Deploy</h3><p class="small">Deploy without full exposure; feature remains controllable.</p></article>
+        <article class="card"><h3>Staged Rollout</h3><p class="small">Progressive exposure with canary/ramp and rollback criteria.</p></article>
+        <article class="card"><h3>Release Validation</h3><p class="small">Product + UX + engineering review metrics and behavior before broad release decision.</p></article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>4) Persona Swimlanes</h2>
+      <div class="lanes">
+        <div class="lane"><div class="lane-role">Product</div><div class="lane-work">Problem framing, outcomes, acceptance criteria, non-goals, release validation decision input.</div></div>
+        <div class="lane"><div class="lane-role">UX</div><div class="lane-work">Flows, states, copy, accessibility expectations, UX validation, redesign loop ownership.</div></div>
+        <div class="lane"><div class="lane-role">Engineering Lead</div><div class="lane-work">Architecture boundaries, risk framing, Definition of Ready quality, release risk posture.</div></div>
+        <div class="lane"><div class="lane-role">Engineers</div><div class="lane-work">Review quality, test expectations, merge governance, incident handling and root cause updates.</div></div>
+        <div class="lane"><div class="lane-role">AI</div><div class="lane-work">Produces spec drafts, plan drafts, task drafts, code drafts, test drafts, and PR summaries for bounded stories.</div></div>
+        <div class="lane"><div class="lane-role">Jira</div><div class="lane-work">Epic-to-story planning hierarchy, story state tracking, acceptance criteria traceability, and release linkage.</div></div>
+        <div class="lane"><div class="lane-role">GitHub</div><div class="lane-work">Branch/PR state machine, code review record, approvals, merge/close outcomes, and audit trail.</div></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>5) Artifact State Model</h2>
+      <div class="artifact-grid">
+        <article class="artifact">
+          <h3>Feature Spec States</h3>
+          <ul>
+            <li>Draft v0.x</li>
+            <li>Approved v1.0</li>
+            <li>Updated v1.x (post-release + incidents)</li>
+          </ul>
+        </article>
+        <article class="artifact">
+          <h3>Jira Structure + States</h3>
+          <ul>
+            <li>1 Epic -> N Stories</li>
+            <li>Story states: Ready / In Progress / Blocked / In Review / Done</li>
+          </ul>
+        </article>
+        <article class="artifact">
+          <h3>GitHub PR States</h3>
+          <ul>
+            <li>Open</li>
+            <li>Changes Requested</li>
+            <li>Approved</li>
+            <li>Merged</li>
+            <li>Closed (not merged)</li>
+          </ul>
+        </article>
+        <article class="artifact">
+          <h3>Multiplicity Rules</h3>
+          <ul>
+            <li>1 Story -> 1 PR (ideal bounded unit)</li>
+            <li>N PRs -> Feature completion</li>
+            <li>Release notes and spec updates aggregate across stories</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>6) Gate Outcome Matrix</h2>
+      <table aria-label="Gate outcome matrix">
+        <thead>
+          <tr>
+            <th>Gate</th>
+            <th>Owner</th>
+            <th>Pass Outcome</th>
+            <th>Fail Outcome</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Spec Review Gate</td>
+            <td>Product + UX + Engineering Lead</td>
+            <td>Spec Approved (v1.0)</td>
+            <td>Clarify unresolved points -> back to Spec Draft</td>
+          </tr>
+          <tr>
+            <td>Definition of Ready Gate</td>
+            <td>Engineering Lead + Product</td>
+            <td>Story marked Ready for implementation</td>
+            <td>Story blocked; acceptance criteria and scope refined</td>
+          </tr>
+          <tr>
+            <td>PR Review Gate</td>
+            <td>Engineers</td>
+            <td>Merge candidate</td>
+            <td>Changes requested -> rework loop</td>
+          </tr>
+          <tr>
+            <td>UX Validation Gate</td>
+            <td>UX + Product</td>
+            <td>Release decision input accepted</td>
+            <td>Return to UX discovery + spec update + new story</td>
+          </tr>
+          <tr>
+            <td>Release Decision Gate</td>
+            <td>Engineering + Product + UX</td>
+            <td>Progress rollout / stable production state</td>
+            <td>Pause rollout, rollback/hotfix, investigate</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section">
+      <h2>7) AI Build Loop (Bounded Story Execution)</h2>
+      <div class="cards">
+        <article class="card"><h3>Loop</h3><p class="small">Jira Story -> AI implementation prompt -> GitHub branch -> Draft PR -> Engineer review -> AI/engineer revisions -> merge or close.</p></article>
+        <article class="card"><h3>Scope Rule</h3><p class="small">AI executes one bounded story only. If scope expands, split into additional Jira stories before continuing.</p></article>
+      </div>
+      <div class="card" style="margin-top:0.65rem; border-left:6px solid #b91c1c; background:#fff5f5;">
+        <h3>AI Stop Conditions (Escalate to Humans)</h3>
+        <ul style="margin:0.5rem 0 0; padding-left:1rem;">
+          <li>Acceptance criteria are unclear or non-testable.</li>
+          <li>Change crosses architecture boundary not in plan.</li>
+          <li>Security or privacy risk is detected.</li>
+          <li>Task spans multiple stories.</li>
+          <li>Unexpected coupling/legacy constraints appear.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>8) Clarify Gate (Ambiguity Handling)</h2>
+      <div class="cards">
+        <article class="card"><h3>Owner</h3><p class="small">Product + Engineering sign-off (UX included when interaction behavior is affected).</p></article>
+        <article class="card"><h3>Exit Criteria</h3><p class="small">All acceptance criteria are testable; scope is bounded; assumptions are explicit.</p></article>
+        <article class="card"><h3>Risk Policy</h3><p class="small">Unresolved risk must be documented in spec and Jira before approval.</p></article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>9) Failure & Rework Paths</h2>
+      <div class="transitions">
+        <div class="transition loop">1. Spec failure: Spec Review -> fail -> Clarify -> Spec Draft</div>
+        <div class="transition loop">2. PR failure: PR Review -> changes requested -> AI/Engineer rework -> PR Open</div>
+        <div class="transition loop">3. UX failure: UX Validate -> fail -> UX Discovery -> Spec Update -> new Story</div>
+        <div class="transition fail">4. Production failure: Production issue -> rollback/hotfix -> root cause -> spec + tests update</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>10) Seatbelt System: Guardrails Across the Lifecycle</h2>
+      <p class="small">Seatbelts are enforced constraints and checkpoints that keep AI-generated work bounded, reviewable, and safe to ship. They do not improve AI judgment, they limit the impact of mistakes.</p>
+
+      <h3 style="margin-top:0.85rem;">Four-Layer Guardrail Model</h3>
+      <div class="seatbelt-layers" style="margin-top:0.55rem;">
+        <article class="layer gov">
+          <h3>Layer 1: Governance (Spec Layer)</h3>
+          <p>Defines intent and constraints before work begins.</p>
+          <ul>
+            <li>Feature spec (versioned)</li>
+            <li>Acceptance criteria</li>
+            <li>Non-goals</li>
+            <li>Definition of Ready gate</li>
+          </ul>
+          <p><strong>Prevents:</strong> ambiguous work, AI guessing intent.</p>
+        </article>
+        <article class="layer plan">
+          <h3>Layer 2: Design-Time Constraints (Planning Layer)</h3>
+          <p>Constrains how work is shaped before implementation.</p>
+          <ul>
+            <li>Architecture boundaries</li>
+            <li>Task scoping (1 story = 1 unit of work)</li>
+            <li>Plan artifacts</li>
+            <li>Explicit risk flags</li>
+          </ul>
+          <p><strong>Prevents:</strong> cross-cutting changes, scope explosion.</p>
+        </article>
+        <article class="layer exec">
+          <h3>Layer 3: Runtime Controls (Execution Layer)</h3>
+          <p>Controls AI behavior during implementation.</p>
+          <ul>
+            <li>AI stop conditions for ambiguity and risk</li>
+            <li>PR-only code generation</li>
+            <li>Test generation requirements</li>
+          </ul>
+          <p><strong>Prevents:</strong> silent assumption-making, unsafe changes.</p>
+        </article>
+        <article class="layer release">
+          <h3>Layer 4: Production Controls (Release Layer)</h3>
+          <p>Limits blast radius after code is merged.</p>
+          <ul>
+            <li>Feature flags</li>
+            <li>Staged rollout</li>
+            <li>Rollback criteria</li>
+            <li>Metrics validation</li>
+          </ul>
+          <p><strong>Prevents:</strong> full-system failures, uncontrolled releases.</p>
+        </article>
+      </div>
+
+      <h3 style="margin-top:0.85rem;">Lifecycle Mapping (Continuous Seatbelts)</h3>
+      <div class="seatbelt-map" aria-label="Seatbelt lifecycle mapping">
+        <span class="step-node gov">Spec</span><span>-></span>
+        <span class="step-node plan">Plan</span><span>-></span>
+        <span class="step-node plan">Tasks</span><span>-></span>
+        <span class="step-node exec">AI</span><span>-></span>
+        <span class="step-node exec">PR</span><span>-></span>
+        <span class="step-node exec">Review</span><span>-></span>
+        <span class="step-node release">Merge</span><span>-></span>
+        <span class="step-node release">Deploy</span><span>-></span>
+        <span class="step-node release">Validate</span>
+      </div>
+      <p class="small" style="margin-top:0.5rem;">Guardrails are continuous. Every phase has an active seatbelt layer, not a one-time safety check.</p>
+
+      <h3 style="margin-top:0.85rem;">Concrete Seatbelt Examples</h3>
+      <div class="cards" style="margin-top:0.55rem;">
+        <article class="card"><h3>Spec Seatbelt</h3><p class="small">Work cannot start without clear acceptance criteria.</p></article>
+        <article class="card"><h3>Scope Seatbelt</h3><p class="small">AI can only work on one Jira story at a time.</p></article>
+        <article class="card"><h3>PR Seatbelt</h3><p class="small">All code must go through PR review before merge.</p></article>
+        <article class="card"><h3>Gate Seatbelt</h3><p class="small">Definition of Ready, PR Review, and Release Decision gates must pass.</p></article>
+        <article class="card"><h3>AI Stop Seatbelt</h3><p class="small">AI halts and escalates on ambiguity, boundary crossing, or risk signals.</p></article>
+        <article class="card"><h3>Rollout Seatbelt</h3><p class="small">Feature must be behind a flag with staged rollout and rollback plan.</p></article>
+      </div>
+
+      <h3 style="margin-top:0.85rem;">Failure Without Seatbelts vs With Seatbelts</h3>
+      <div class="paths" style="margin-top:0.55rem;">
+        <article class="path bad">
+          <h3>Without Seatbelts</h3>
+          <ul>
+            <li>Vague prompt -> large PR</li>
+            <li>Unclear review surface</li>
+            <li>High-risk merge</li>
+          </ul>
+        </article>
+        <article class="path good">
+          <h3>With Seatbelts</h3>
+          <ul>
+            <li>Spec -> scoped story -> small PR</li>
+            <li>Review gates with explicit outcomes</li>
+            <li>Staged release with controlled risk</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>11) Bad Path vs Good Path</h2>
+      <div class="paths">
+        <article class="path bad">
+          <h3>Bad Path</h3>
+          <ul>
+            <li>Vague prompt -> giant AI PR</li>
+            <li>Weak review context and hidden coupling</li>
+            <li>No staged rollout or rollback criteria</li>
+            <li>Production surprises with no spec correction</li>
+          </ul>
+        </article>
+        <article class="path good">
+          <h3>Good Path</h3>
+          <ul>
+            <li>Versioned spec and story-ready gating</li>
+            <li>Small PRs with explicit review outcomes</li>
+            <li>Feature-flagged rollout with metrics validation</li>
+            <li>Incidents feed back into spec + tests</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>12) Example: Customer Feedback Triage Tool</h2>
+      <div class="cards">
+        <article class="card"><h3>Product</h3><p class="small">Collect and prioritize feedback with measurable routing outcomes.</p></article>
+        <article class="card"><h3>UX</h3><p class="small">Intake form, list view, duplicate clustering, priority labels, routing workflow.</p></article>
+        <article class="card"><h3>Engineering</h3><p class="small">Reuse existing auth/session, no billing changes, feature flag mandatory.</p></article>
+        <article class="card"><h3>Jira</h3><p class="small">1 Epic, 5-7 stories, each with Definition of Ready and acceptance criteria.</p></article>
+        <article class="card"><h3>GitHub</h3><p class="small">Multiple small story-linked PRs; some may close unmerged after review findings.</p></article>
+        <article class="card"><h3>Release</h3><p class="small">Internal beta via staged rollout; metrics + UX findings update spec to v1.x.</p></article>
+      </div>
+    </section>
+
+    <section class="final-rule">
+      AI writes code only inside bounded, reviewed work. The team owns intent, constraints, judgment, and release.
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spec-Driven AI Development: Evidence, Debate, and Operating Model</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <p class="eyebrow">Executive Brief</p>
+      <h1>Spec-Driven AI Development: Evidence, Debate, and Operating Model</h1>
+      <p class="subhead">What works, where it breaks, and how to run it without losing control.</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="section" id="summary">
+      <div class="container">
+        <h2>Executive Summary</h2>
+        <div class="summary-panel">
+          <ul>
+            <li>AI performs best on constrained, spec-driven tasks with clear acceptance criteria.</li>
+            <li>Enterprise evidence is meaningful, but still narrow and uneven across domains.</li>
+            <li>Teams that treat AI as a force multiplier, not an authority, get better outcomes.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="scale-practices">
+      <div class="container">
+        <h2>What High-Scale Companies Are Actually Doing</h2>
+        <div class="card-grid cols-2">
+          <article class="card">
+            <h3>GitHub</h3>
+            <p>Agent-assisted coding is anchored to PR workflows. Human review remains the control point for quality and safety.</p>
+          </article>
+          <article class="card">
+            <h3>Spotify</h3>
+            <p>High leverage in migrations and repetitive automation where scope is clear and blast radius can be contained.</p>
+          </article>
+          <article class="card">
+            <h3>Microsoft</h3>
+            <p>Enterprise rollout emphasizes policy enforcement, auditability, and layered guardrails over autonomous execution.</p>
+          </article>
+          <article class="card">
+            <h3>Meta</h3>
+            <p>Risk scoring and triage are central. AI output is prioritized and filtered based on impact and uncertainty.</p>
+          </article>
+          <article class="card card-accent">
+            <h3>AWS / Kiro</h3>
+            <p>Spec-driven narrative is strong and directionally useful, but framing is naturally vendor-biased and should be validated against internal needs.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="success-zones">
+      <div class="container">
+        <h2>High-Success Zones</h2>
+        <div class="card-grid cols-3">
+          <article class="card"><h3>Migrations</h3><p>Repeatable transforms with explicit targets.</p></article>
+          <article class="card"><h3>Dependency Upgrades</h3><p>Known version deltas and test-backed validation.</p></article>
+          <article class="card"><h3>Test Generation</h3><p>Coverage expansion from existing behavior and contracts.</p></article>
+          <article class="card"><h3>Internal Tools</h3><p>Tight feedback loops and lower external risk.</p></article>
+          <article class="card"><h3>CRUD / Admin</h3><p>Predictable patterns and bounded business logic.</p></article>
+          <article class="card"><h3>API Integration Frontend from Clear UX</h3><p>Stable contracts plus explicit interaction flows.</p></article>
+          <article class="card"><h3>Repetitive Bug Fixes</h3><p>Template-like fixes across similar failure classes.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="risk-zones">
+      <div class="container">
+        <h2>Low-Success / Risky Zones</h2>
+        <div class="risk-list">
+          <div class="risk-item">Product discovery</div>
+          <div class="risk-item">Architecture decisions</div>
+          <div class="risk-item">Auth and payments</div>
+          <div class="risk-item">Data modeling</div>
+          <div class="risk-item">Infrastructure and destructive changes</div>
+          <div class="risk-item">Legacy systems with hidden constraints</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section debate" id="debate-map">
+      <div class="container">
+        <h2>Debate Map</h2>
+        <p class="section-note">Each claim is evaluated with arguments for and against, then grounded in an operating stance.</p>
+
+        <div class="debate-grid">
+          <article class="debate-card">
+            <h3>Claim: “Specs are source of truth”</h3>
+            <dl>
+              <dt>Argument For</dt>
+              <dd>Specs create alignment, reduce ambiguity, and improve prompt quality and review consistency.</dd>
+              <dt>Argument Against</dt>
+              <dd>Specs drift quickly, can be incomplete, and may hide tacit constraints known only by experienced engineers.</dd>
+              <dt>Recommended Stance</dt>
+              <dd>Treat specs as governing artifacts with explicit ownership, revision cadence, and measurable acceptance criteria.</dd>
+            </dl>
+          </article>
+
+          <article class="debate-card">
+            <h3>Claim: “AI writes the code”</h3>
+            <dl>
+              <dt>Argument For</dt>
+              <dd>AI can produce implementation faster for bounded tasks, accelerating throughput in mature workflows.</dd>
+              <dt>Argument Against</dt>
+              <dd>Output quality varies; unchecked code can introduce security, compliance, and reliability regressions.</dd>
+              <dt>Recommended Stance</dt>
+              <dd>AI drafts code; humans own architecture, risk acceptance, and final merge authority.</dd>
+            </dl>
+          </article>
+
+          <article class="debate-card">
+            <h3>Claim: “Systems can be regenerated”</h3>
+            <dl>
+              <dt>Argument For</dt>
+              <dd>Declarative specs can enable rapid regeneration of stable components and reduce manual maintenance burden.</dd>
+              <dt>Argument Against</dt>
+              <dd>Real systems carry historical debt, edge cases, and implicit contracts that regeneration often misses.</dd>
+              <dt>Recommended Stance</dt>
+              <dd>Regenerate selectively for well-bounded modules, never as a blanket strategy for core systems.</dd>
+            </dl>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="operating-model">
+      <div class="container">
+        <h2>Recommended Team Operating Model</h2>
+        <div class="card-grid cols-4">
+          <article class="card">
+            <h3>Product</h3>
+            <p>Define sharp problem framing, scope boundaries, and outcome metrics before coding begins.</p>
+          </article>
+          <article class="card">
+            <h3>UX</h3>
+            <p>Translate intent into explicit flows, states, and edge cases that can be validated by tests and review.</p>
+          </article>
+          <article class="card">
+            <h3>Engineering</h3>
+            <p>Own architecture, data contracts, code review, release controls, and incident accountability.</p>
+          </article>
+          <article class="card">
+            <h3>AI</h3>
+            <p>Generate drafts, refactors, and test scaffolding under tight constraints and PR-based governance.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="workflow">
+      <div class="container">
+        <h2>Workflow Visualization</h2>
+        <div class="flow" role="img" aria-label="Spec to release workflow">
+          <span>Spec</span>
+          <span>Critique</span>
+          <span>Plan</span>
+          <span>Tasks</span>
+          <span>AI PR</span>
+          <span>Review</span>
+          <span>Release</span>
+          <span>Spec Update</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section truths" id="brutal-truths">
+      <div class="container">
+        <h2>Brutal Truths</h2>
+        <div class="truth-grid">
+          <article class="truth-card">
+            <h3>Evidence Is Limited</h3>
+            <p>Most public wins are selective and task-specific, not broad proof of autonomous software engineering.</p>
+          </article>
+          <article class="truth-card">
+            <h3>Spec Quality Is the Bottleneck</h3>
+            <p>Weak specifications produce polished but misaligned output faster than humans can detect by intuition alone.</p>
+          </article>
+          <article class="truth-card">
+            <h3>Senior Review Load Increases</h3>
+            <p>Review burden concentrates on experienced engineers who must validate subtle risks under higher throughput.</p>
+          </article>
+          <article class="truth-card">
+            <h3>Blast Radius Can Expand</h3>
+            <p>Automation increases the speed of both good and bad changes, making guardrails non-optional.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section final" id="final-recommendation">
+      <div class="container">
+        <h2>Final Recommendation</h2>
+        <blockquote>
+          Use spec-driven development as a discipline layer on top of PR-based workflows, not a replacement for engineering judgment.
+        </blockquote>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

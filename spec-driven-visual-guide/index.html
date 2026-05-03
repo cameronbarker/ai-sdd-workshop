@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Specification-Driven Development: Visual Guide</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <p class="eyebrow">Executive Explainer + Engineering Playbook</p>
+      <h1>Specification-Driven Development: Visual Guide</h1>
+      <p class="lead">SDD shifts software delivery from code-led execution to specification-led execution.</p>
+      <div class="inversion-grid">
+        <article class="card">
+          <h2>Traditional Model</h2>
+          <ul>
+            <li>Specs serve code</li>
+            <li>Code becomes primary truth</li>
+            <li>Docs drift after implementation</li>
+          </ul>
+        </article>
+        <article class="card emphasis">
+          <h2>SDD Model</h2>
+          <ul>
+            <li>Code serves specs</li>
+            <li>Spec is the primary artifact</li>
+            <li>Code is generated expression</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </header>
+
+  <main class="container stack">
+    <section class="section">
+      <h2>Before vs After</h2>
+      <div class="split">
+        <article class="card">
+          <h3>Traditional</h3>
+          <p class="flow">Idea <span>→</span> PRD <span>→</span> Design Doc <span>→</span> Code <span>→</span> Tests <span>→</span> Drift</p>
+        </article>
+        <article class="card emphasis">
+          <h3>SDD</h3>
+          <p class="flow">Idea <span>→</span> Spec <span>→</span> Plan <span>→</span> Tasks <span>→</span> Code/Test Generation <span>→</span> Feedback <span>→</span> Spec Update</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>SDD Workflow</h2>
+      <ol class="timeline">
+        <li>Idea</li>
+        <li>AI-assisted PRD</li>
+        <li>Research Context</li>
+        <li>Implementation Plan</li>
+        <li>Tasks</li>
+        <li>Code + Tests</li>
+        <li>Production Feedback</li>
+        <li>Spec Evolution</li>
+      </ol>
+    </section>
+
+    <section class="section">
+      <h2>The Three Speckit Commands</h2>
+      <div class="cards-3">
+        <article class="card">
+          <h3><code>/speckit.specify</code></h3>
+          <ul>
+            <li>Turns feature idea into structured spec</li>
+            <li>Creates branch and spec directory</li>
+            <li>Generates user stories and acceptance criteria</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3><code>/speckit.plan</code></h3>
+          <ul>
+            <li>Converts spec into technical plan</li>
+            <li>Maps requirements to architecture</li>
+            <li>Creates docs: data model, contracts, quickstart</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3><code>/speckit.tasks</code></h3>
+          <ul>
+            <li>Converts plan into executable task list</li>
+            <li>Marks parallel tasks</li>
+            <li>Prepares work for team execution quality</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Template-Driven Quality</h2>
+      <div class="cards-2">
+        <article class="card">
+          <ul>
+            <li>Prevents premature implementation details</li>
+            <li>Forces <code>[NEEDS CLARIFICATION]</code> markers</li>
+            <li>Uses structured checklists for coverage</li>
+          </ul>
+        </article>
+        <article class="card">
+          <ul>
+            <li>Enforces test-first thinking</li>
+            <li>Prevents speculative features</li>
+            <li>Manages detail hierarchy for readability</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Constitutional Foundation</h2>
+      <div class="cards-3">
+        <article class="card"><h3>Library-first</h3><p>Build reusable boundaries before app wiring.</p></article>
+        <article class="card"><h3>CLI-first</h3><p>Expose behavior through inspectable interfaces.</p></article>
+        <article class="card"><h3>Test-first</h3><p>Define behavior before implementation.</p></article>
+        <article class="card"><h3>Simplicity</h3><p>Avoid abstraction until justified by evidence.</p></article>
+        <article class="card"><h3>Anti-abstraction</h3><p>Use framework capabilities directly where possible.</p></article>
+        <article class="card"><h3>Integration-first testing</h3><p>Prioritize realistic environments over heavy mocking.</p></article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Why SDD Matters Now</h2>
+      <div class="cards-3">
+        <article class="card"><h3>AI Translation</h3><p>Natural language specs can now produce working code.</p></article>
+        <article class="card"><h3>Complexity Growth</h3><p>Systems span more services, dependencies, and constraints.</p></article>
+        <article class="card"><h3>Change Velocity</h3><p>Requirements change faster than traditional handoffs can absorb.</p></article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>What SDD Is Good For</h2>
+      <div class="tag-grid">
+        <span>Greenfield prototypes</span>
+        <span>Internal tools</span>
+        <span>Feature exploration</span>
+        <span>API-heavy workflows</span>
+        <span>Well-scoped product increments</span>
+        <span>Testable workflows</span>
+        <span>Migration planning</span>
+        <span>Parallel implementation experiments</span>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Brutally Honest Caveats</h2>
+      <aside class="callout caution">
+        <h3>Brutal caveat</h3>
+        <ul>
+          <li>Specs do not magically eliminate reality gaps.</li>
+          <li>Code and production still hold hidden truth.</li>
+          <li>Full regeneration is risky in real systems.</li>
+          <li>Stale specs produce confident wrong output.</li>
+          <li>Senior engineers still own review and judgment.</li>
+          <li>SDD is strongest as a discipline layer, not a replacement for engineering judgment.</li>
+        </ul>
+      </aside>
+    </section>
+
+    <section class="section">
+      <h2>Recommended Operating Model</h2>
+      <aside class="callout stance">
+        <h3>Recommended stance</h3>
+        <div class="cards-2">
+          <article class="card">
+            <h4>Product owns</h4>
+            <p>Problem, outcome, acceptance criteria, non-goals.</p>
+          </article>
+          <article class="card">
+            <h4>UX owns</h4>
+            <p>Flows, states, copy, accessibility expectations.</p>
+          </article>
+          <article class="card">
+            <h4>Engineering owns</h4>
+            <p>Architecture boundaries, risks, tests, review, release.</p>
+          </article>
+          <article class="card">
+            <h4>AI owns</h4>
+            <p>Spec critique, plan drafts, task generation, code drafts, test drafts, PR summaries.</p>
+          </article>
+        </div>
+      </aside>
+    </section>
+
+    <section class="section use-case">
+      <h2>End-to-End Use Case: Customer Feedback Triage Tool</h2>
+      <p class="lead compact">Scenario: a product team needs an internal tool to collect feedback, group duplicates, prioritize pain points, and route items to product owners.</p>
+
+      <div class="cards-3">
+        <article class="card">
+          <h3>Team</h3>
+          <ul>
+            <li>Product Manager</li>
+            <li>UX Designer</li>
+            <li>Engineering Lead</li>
+            <li>2-3 Engineers</li>
+            <li>AI/Codex as implementation worker</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Initial Idea</h3>
+          <p>“We need a lightweight way to collect, group duplicates, prioritize pain points, and route them to product owners.”</p>
+        </article>
+        <article class="card">
+          <h3>Engineering Boundaries</h3>
+          <ul>
+            <li>No auth changes</li>
+            <li>Use existing user/session model</li>
+            <li>No new payment or billing logic</li>
+            <li>AI suggestions must be reviewable</li>
+            <li>Feature behind internal flag</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="cards-2 role-lane">
+        <article class="card">
+          <h3>Product: Spec Outputs</h3>
+          <ul>
+            <li>User stories: submit, triage, route feedback</li>
+            <li>Acceptance criteria: dedupe suggestions, editable priority, explicit routing owner</li>
+            <li>Non-goals: automated customer messaging, billing integration, model training pipeline</li>
+            <li>Success metrics: triage time down, duplicate rate down, routing latency down</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>UX: Interaction Model</h3>
+          <ul>
+            <li>Intake form</li>
+            <li>Feedback list</li>
+            <li>Duplicate cluster view</li>
+            <li>Priority labels</li>
+            <li>Routing workflow</li>
+            <li>Empty and error states</li>
+          </ul>
+        </article>
+      </div>
+
+      <ol class="timeline journey">
+        <li><strong>/speckit.specify</strong><br>Creates <code>specs/001-feedback-triage/spec.md</code>, branch <code>001-feedback-triage</code>, clarified requirements, and <code>[NEEDS CLARIFICATION]</code> notes like “How to define duplicates across channels?”</li>
+        <li><strong>/speckit.plan</strong><br>Produces implementation approach, data model, API contracts, UI route/page plan, test strategy, and risk notes.</li>
+        <li><strong>/speckit.tasks</strong><br>Creates executable tasks for model/interface, intake form, feedback list, duplicate suggestion UI, priority/routing states, tests, and PR summary.</li>
+        <li><strong>AI Implementation Loop</strong><br>Task → Codex PR → Engineer Review → Fixes → Merge</li>
+      </ol>
+
+      <div class="cards-3 artifacts">
+        <article class="card"><h3>Spec</h3><p>Behavioral intent, constraints, acceptance criteria.</p></article>
+        <article class="card"><h3>Plan</h3><p>Architecture mapping, contracts, sequencing, risks.</p></article>
+        <article class="card"><h3>Tasks</h3><p>Scoped, testable units with ownership and order.</p></article>
+        <article class="card"><h3>Review</h3><p>Human gates on spec match, UX, safety, and tests.</p></article>
+        <article class="card"><h3>Release</h3><p>Internal flag rollout, usage telemetry, issue triage.</p></article>
+        <article class="card"><h3>Spec Update</h3><p>Observed behavior becomes follow-up requirements.</p></article>
+      </div>
+
+      <article class="callout stance">
+        <h3>Review Gates (Human-Owned)</h3>
+        <div class="tag-grid">
+          <span>Matches spec</span>
+          <span>UX behavior verified</span>
+          <span>Data safety checks</span>
+          <span>No auth/schema creep</span>
+          <span>Tests cover acceptance criteria</span>
+          <span>Edge cases handled</span>
+        </div>
+      </article>
+
+      <div class="split path-compare">
+        <article class="callout caution">
+          <h3>Bad Path</h3>
+          <p class="flow">Vague prompt <span>→</span> Giant AI PR <span>→</span> Unclear review <span>→</span> Risky merge</p>
+        </article>
+        <article class="callout stance">
+          <h3>Good Path</h3>
+          <p class="flow">Spec <span>→</span> Scoped tasks <span>→</span> Small AI PRs <span>→</span> Human gates <span>→</span> Release</p>
+        </article>
+      </div>
+
+      <article class="callout caution">
+        <h3>Brutal Reality Check</h3>
+        <ul>
+          <li>If duplicate detection requires ML/semantic search, split it into a later task.</li>
+          <li>Do not let AI redesign the data model without explicit review.</li>
+          <li>Do not start with automation; start with human-reviewable suggestions.</li>
+          <li>Success depends on crisp acceptance criteria and small PRs.</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h3>Release and Feedback</h3>
+        <p class="flow">Launch behind internal flag <span>→</span> Collect usage data <span>→</span> Update spec from real behavior <span>→</span> Add follow-up tasks</p>
+      </article>
+    </section>
+
+    <section class="section final">
+      <h2>Final Takeaway</h2>
+      <p class="takeaway">“Use Specification-Driven Development as a discipline layer on top of PR-based engineering. Let the team drive intent and judgment; let AI handle bounded implementation work.”</p>
+    </section>
+  </main>
+</body>
+</html>
