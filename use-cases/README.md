@@ -44,3 +44,6 @@ Ambiguity, hidden complexity, or hard-to-spec behavior.
 * Stateful real-time systems (collab editing, websockets at scale)
 * Security-sensitive flows (permissions edge cases)
 * Large legacy refactors with weak tests
+## Implemented Pages
+
+- Stripe Billing API integration (usage-based invoicing, full iterative lifecycle page): `use-cases/stripe-billing-usage-invoicing.html`

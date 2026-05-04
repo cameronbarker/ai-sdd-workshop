@@ -1,0 +1,162 @@
+:root {
+  --bg: #f3f6f8;
+  --surface: #ffffff;
+  --ink: #10212d;
+  --muted: #5a6b78;
+  --line: #d4dfe8;
+  --forward: #0f766e;
+  --forward-soft: #d8f3ef;
+  --loop: #b45309;
+  --loop-soft: #ffedd5;
+  --fail: #b91c1c;
+  --fail-soft: #fee2e2;
+  --gate: #1d4ed8;
+  --gate-soft: #dbeafe;
+  --shadow: 0 10px 24px rgba(16, 33, 45, 0.08);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --content: 1260px;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
+  background: radial-gradient(circle at top left, #e8f9f5 0%, var(--bg) 35%) fixed;
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+.wrap { max-width: var(--content); margin: 0 auto; padding: 2rem 1rem 4rem; }
+h1, h2, h3, h4 { margin: 0; line-height: 1.2; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.5rem); }
+h2 { font-size: clamp(1.15rem, 2.1vw, 1.7rem); margin-bottom: 0.8rem; }
+h3 { font-size: 0.96rem; }
+p { margin: 0; }
+
+.hero {
+  background: linear-gradient(145deg, #0f172a 0%, #0f4d6c 58%, #0f766e 100%);
+  color: #f8fbff;
+  border-radius: 16px;
+  padding: clamp(1.2rem, 3.5vw, 2.1rem);
+  box-shadow: var(--shadow);
+}
+
+.hero p { margin-top: 0.7rem; color: #d9e9f3; max-width: 88ch; }
+
+.rule {
+  margin-top: 0.9rem;
+  border-left: 5px solid #fbbf24;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-sm);
+  padding: 0.8rem 0.9rem;
+  font-weight: 650;
+}
+
+.section {
+  margin-top: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem;
+  box-shadow: var(--shadow);
+}
+
+.small { color: var(--muted); font-size: 0.95rem; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 0.55rem; margin: 0.75rem 0 0.4rem; }
+.chip {
+  border-radius: 999px;
+  padding: 0.22rem 0.62rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border: 1px solid;
+  white-space: nowrap;
+}
+.chip.forward { background: var(--forward-soft); border-color: #7dd3c6; color: #0a5e57; }
+.chip.loop { background: var(--loop-soft); border-color: #fdba74; color: #9a3412; }
+.chip.fail { background: var(--fail-soft); border-color: #fca5a5; color: #991b1b; }
+.chip.gate { background: var(--gate-soft); border-color: #93c5fd; color: #1d4ed8; }
+
+.state-grid {
+  margin-top: 0.8rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(220px, 1fr));
+  gap: 0.6rem;
+}
+
+.state {
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--forward);
+  border-radius: var(--radius-sm);
+  background: #fcfefe;
+  padding: 0.72rem;
+  min-height: 96px;
+}
+
+.state.gate { border-left-color: var(--gate); background: #f8fbff; }
+.state p { margin-top: 0.34rem; font-size: 0.9rem; color: #2a3c4a; }
+
+.artifacts {
+  margin-top: 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  min-width: 980px;
+}
+
+th, td {
+  border: 1px solid var(--line);
+  padding: 0.52rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: #eff6ff;
+  color: #1e3a8a;
+  font-size: 0.84rem;
+}
+
+.transition-columns {
+  margin-top: 0.9rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 0.7rem;
+}
+
+.transition-list {
+  border: 1px solid;
+  border-radius: var(--radius-sm);
+  padding: 0.72rem;
+}
+
+.transition-list h3 { margin-bottom: 0.45rem; }
+.transition-list ul { margin: 0; padding-left: 1.05rem; }
+.transition-list li { margin-bottom: 0.34rem; }
+
+.transition-list.forward { background: var(--forward-soft); border-color: #7dd3c6; color: #0f5f58; }
+.transition-list.loop { background: var(--loop-soft); border-color: #fdba74; color: #9a3412; }
+.transition-list.fail { background: var(--fail-soft); border-color: #fca5a5; color: #991b1b; }
+
+.placeholder {
+  margin-top: 1rem;
+  border: 1px dashed #b8c7d4;
+  border-radius: var(--radius-sm);
+  background: #fafcff;
+  padding: 0.85rem;
+}
+
+@media (max-width: 980px) {
+  .state-grid { grid-template-columns: repeat(2, minmax(220px, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .state-grid { grid-template-columns: 1fr; }
+}

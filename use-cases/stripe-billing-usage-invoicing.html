@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Use Case: Stripe Billing API Integration for Usage-Based Invoicing</title>
+  <link rel="stylesheet" href="stripe-billing-spec-flow.css" />
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <h1>Stripe Billing API Integration: Usage-Based Invoicing</h1>
+      <p>This concrete use case maps a real feature from intake to production stability: metered usage events flowing into Stripe Billing, invoice item generation, draft invoice review, and controlled release behind operational guards.</p>
+      <p>The workflow is state-driven with explicit forward transitions, approval gates, rework loops, and failure paths.</p>
+      <div class="rule">This page is fully sectioned for iterative, marker-targeted updates across the end-to-end Stripe usage invoicing lifecycle.</div>
+    </section>
+
+    <!-- SECTION: lifecycle-start -->
+    <section class="section" id="state-lifecycle">
+      <h2>1) State + Transition Lifecycle Model</h2>
+      <p class="small">Domain: usage-based invoicing via Stripe Billing API with clear ownership artifacts across Product, Jira, UX, Engineering, and AI/Codex execution.</p>
+
+      <!-- SECTION: gates-start -->
+      <h2>2) Lifecycle Gates + Exit Criteria Matrix</h2>
+      <p class="small">Gate decisions protect invoice accuracy, customer trust, and revenue integrity while preserving UX clarity and operational safety.</p>
+
+      <div class="artifacts" aria-label="Lifecycle gates and exit criteria">
+        <table>
+          <thead>
+            <tr>
+              <th>Gate</th>
+              <th>Owner</th>
+              <th>Required Evidence</th>
+              <th>Pass Outcome</th>
+              <th>Fail/Rework Outcome</th>
+              <th>Example Artifact (Stripe Usage Invoicing)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Spec Review Gate</td>
+              <td>PM (primary), UX lead, Engineering lead</td>
+              <td>Signed scope, non-goals, billing edge cases, explicit ambiguity log. AI/Codex must stop on unresolved billing logic.</td>
+              <td>Spec approved at v1.0; planning can begin.</td>
+              <td>Return to spec draft; unresolved logic assigned for clarification.</td>
+              <td>Decision record approving v1.0 and excluding retroactive back-billing automation.</td>
+            </tr>
+            <tr>
+              <td>Definition of Ready Gate</td>
+              <td>Engineering lead with PM</td>
+              <td>Stories are bounded, testable, dependency-mapped, and include invoice-accuracy acceptance criteria tied to support burden.</td>
+              <td>Stories move to Ready for implementation.</td>
+              <td>Scope split/rewrite; stories moved back to planning.</td>
+              <td>`BILL-4101`..`BILL-4107` marked Ready with DoR checklist attached.</td>
+            </tr>
+            <tr>
+              <td>API Contract Review Gate</td>
+              <td>Engineering lead</td>
+              <td>Payload schema, idempotency key contract, webhook behavior, retry/backoff policy, and observability fields reviewed.</td>
+              <td>Contract frozen for implementation.</td>
+              <td>Contract revision required; reopen spec and dependent stories.</td>
+              <td>Approved `/v1/usage-events` contract and Stripe customer mapping rules.</td>
+            </tr>
+            <tr>
+              <td>PR Review Gate</td>
+              <td>Senior engineer reviewer</td>
+              <td>Test coverage for idempotency/webhook retries, feature-flag safety, error handling, and UX preview/error states.</td>
+              <td>PR approved and mergeable.</td>
+              <td>Back to implementation for fixes and retest.</td>
+              <td>PR evidence for duplicate event race fix and integration test for retry replay.</td>
+            </tr>
+            <tr>
+              <td>Billing Accuracy Validation Gate</td>
+              <td>PM + Billing operations</td>
+              <td>Sampled invoice totals match expected usage totals; anomaly thresholds and support ticket trend acceptable.</td>
+              <td>Rollout can progress to next cohort.</td>
+              <td>Hold or rollback cohort; create hotfix and validation story.</td>
+              <td>Validation memo showing correction rate at 0.6% in 50% cohort.</td>
+            </tr>
+            <tr>
+              <td>Release Decision Gate</td>
+              <td>PM (decision), Engineering lead (risk signoff), Support lead</td>
+              <td>Feature flag plan, rollback playbook, UX confidence in invoice preview/error clarity, and production monitoring readiness.</td>
+              <td>Proceed to broader rollout or 100% exposure.</td>
+              <td>Maintain limited exposure; remediate monitoring/UX/logic gaps.</td>
+              <td>Go/no-go checklist for `billing_usage_invoicing_v1` with rollback owner and command path.</td>
+            </tr>
+            <tr>
+              <td>Post-Release Metrics Gate</td>
+              <td>PM + Engineering + Support</td>
+              <td>30-day KPI review: correction rate, revenue leakage signals, support volume, and system reliability metrics.</td>
+              <td>Mark Production Stable and publish spec v1.x updates.</td>
+              <td>Create incident/debt stories; update spec/tests before closing epic.</td>
+              <td>Epic closeout with tuned SLO alert thresholds and follow-up v1.2 stories.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <!-- SECTION: gates-end -->
+
+      <!-- SECTION: artifact-evidence-start -->
+      <h2>3) What Each Artifact Actually Contains</h2>
+      <p class="small">Concise excerpts from delivery artifacts for this Stripe usage-based invoicing feature.</p>
+      <div class="artifacts" aria-label="Concrete artifact excerpts">
+        <table>
+          <thead>
+            <tr>
+              <th>Artifact</th>
+              <th>Excerpt</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>PM one-pager excerpt</td>
+              <td><strong>Problem:</strong> 2.8% of monthly invoices need manual correction; finance close delayed by 2 business days.<br><strong>Outcome target:</strong> correction rate &lt;0.5%, support tickets on invoice confusion -30%.<br><strong>Risk to manage:</strong> revenue leakage from missed usage events and customer trust loss from duplicate charges.</td>
+            </tr>
+            <tr>
+              <td>Approved spec v1.0 excerpt</td>
+              <td><strong>Invariant:</strong> every `usage_event_id` maps to at most one Stripe invoice item per billing period.<br><strong>Acceptance criteria:</strong> duplicate events are ignored with `dedupe_reason=duplicate_event_id`; webhook failures retry with exponential backoff up to 6 attempts; invoice preview must show usage quantity, unit price, subtotal, and mismatch warning state.</td>
+            </tr>
+            <tr>
+              <td>Jira Epic excerpt</td>
+              <td><strong>BILL-4021:</strong> Usage-Based Invoicing via Stripe Billing API.<br><strong>Scope:</strong> ingest usage, create invoice items, expose invoice preview, add reconciliation logs/dashboards.<br><strong>Non-goal:</strong> retroactive backfill automation for historical months.</td>
+            </tr>
+            <tr>
+              <td>Jira Story excerpt</td>
+              <td><strong>BILL-4103:</strong> Create Stripe invoice items from aggregated usage.<br><strong>DoD:</strong> idempotent processing, duplicate prevention, failed webhook replay coverage, reconciliation log entry per invoice.<br><strong>AC example:</strong> when the same `usage_event_id` arrives twice, only one invoice item is created and both attempts are logged.</td>
+            </tr>
+            <tr>
+              <td>UX handoff excerpt</td>
+              <td><strong>Invoice Preview states:</strong> loading, empty usage, normal, mismatch-warning, and API-error.<br><strong>Admin confidence requirement:</strong> show \"Last reconciled at\" timestamp and \"N events excluded as duplicates\" note.<br><strong>Error copy:</strong> \"Usage data delayed. Totals may update within 5 minutes.\"</td>
+            </tr>
+            <tr>
+              <td>Engineering plan excerpt</td>
+              <td><strong>Flow:</strong> ingest usage -> dedupe store check -> aggregate by customer/period -> create Stripe invoice items -> write reconciliation log.<br><strong>Safety:</strong> idempotency key = `customer_id:period:usage_event_id`; webhook retries with jitter; feature flag `billing_usage_invoicing_v1` default off.<br><strong>Observability:</strong> metrics for dedupe hit rate, retry count, invoice mismatch rate.</td>
+            </tr>
+            <tr>
+              <td>AI/Codex implementation prompt excerpt</td>
+              <td><strong>Prompt:</strong> \"Implement BILL-4103 only. Do not modify billing formulas without explicit spec citation. If proration or tax behavior is ambiguous, stop and return questions. Add tests for duplicate usage event prevention, webhook retry boundaries, and reconciliation logging.\"</td>
+            </tr>
+            <tr>
+              <td>AI/Codex PR summary excerpt</td>
+              <td><strong>PR scope:</strong> `billing/usage_aggregator`, `billing/stripe_invoice_writer`, and integration tests.<br><strong>Safety checklist:</strong> idempotency enforced, duplicate path logged, webhook retry capped, invoice preview payload includes mismatch indicator.<br><strong>Known risk:</strong> delayed upstream events may temporarily inflate mismatch warnings.</td>
+            </tr>
+            <tr>
+              <td>Engineer review comments excerpt</td>
+              <td><strong>Comment 1:</strong> \"`dedupe_check` and `invoice_create` are not atomic; add transaction or lock to prevent race duplicates.\"<br><strong>Comment 2:</strong> \"Add test: Stripe webhook 429 then 500 then success; assert retry backoff and no double invoice item.\"<br><strong>Comment 3:</strong> \"Log `reconciliation_id` in every error path for support traceability.\"</td>
+            </tr>
+            <tr>
+              <td>Post-release spec update v1.1 excerpt</td>
+              <td><strong>v1.1 change:</strong> late usage events (&gt;15 minutes after invoice finalization) are excluded from current invoice and queued for next-cycle adjustment with audit entry.<br><strong>New AC:</strong> reconciliation log must include `excluded_late_event_count` and linked adjustment ID.<br><strong>Reason:</strong> prevents silent invoice drift while keeping customer-visible totals explainable.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <!-- SECTION: artifact-evidence-end -->
+
+      <!-- SECTION: jira-start -->
+      <h2>4) Jira Breakdown: Epic to Bounded Stories</h2>
+      <p class="small">AI execution is one story at a time. Risky billing behavior remains human-gated or inspect-first.</p>
+
+      <div class="artifacts" aria-label="Jira epic and bounded stories">
+        <table>
+          <thead>
+            <tr>
+              <th>Level</th>
+              <th>Key</th>
+              <th>Title</th>
+              <th>Owner Role</th>
+              <th>Status</th>
+              <th>Definition of Ready Evidence</th>
+              <th>Acceptance Criteria</th>
+              <th>AI Eligibility</th>
+              <th>PR Target Size</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Epic</td>
+              <td>BILL-4021</td>
+              <td>Stripe Usage-Based Invoicing Integration</td>
+              <td>PM</td>
+              <td>In Progress</td>
+              <td>Spec v1.0 approved; KPI baseline documented; rollout and rollback owners assigned.</td>
+              <td>Invoice correction rate &lt;0.5%, duplicate charge incidents = 0, support ticket volume -30% after 30 days.</td>
+              <td>Inspect-only first</td>
+              <td>N/A (Epic level)</td>
+            </tr>
+            <tr>
+              <td>Story</td>
+              <td>BILL-4101</td>
+              <td>Map internal accounts to Stripe customer and subscription records</td>
+              <td>Backend Engineer</td>
+              <td>Ready</td>
+              <td>Field mapping table approved by PM + engineering; sample tenant data validated in staging.</td>
+              <td>Given valid tenant/account IDs, system resolves Stripe customer/subscription IDs with &gt;99.9% success and logs unmapped records with actionable error codes.</td>
+              <td>Yes</td>
+              <td>Small (150-250 LOC)</td>
+            </tr>
+            <tr>
+              <td>Story</td>
+              <td>BILL-4102</td>
+              <td>Ingest usage events and normalize billable units</td>
+              <td>Backend Engineer</td>
+              <td>Ready</td>
+              <td>Input schema examples locked; unit conversion rules approved; replay fixtures available.</td>
+              <td>Usage events are accepted/rejected by schema; normalized quantity is deterministic; invalid payloads never create billable records.</td>
+              <td>Yes</td>
+              <td>Medium (250-400 LOC)</td>
+            </tr>
+            <tr>
+              <td>Story</td>
+              <td>BILL-4103</td>
+              <td>Enforce idempotency and duplicate usage-event prevention for invoice item creation</td>
+              <td>Senior Backend Engineer</td>
+              <td>In Progress</td>
+              <td>Idempotency key format approved; race-condition test plan reviewed; failure-mode matrix signed off.</td>
+              <td>Same `usage_event_id` cannot create more than one invoice item per period; concurrent duplicates are safely ignored; dedupe outcome is logged with reconciliation ID.</td>
+              <td>Inspect-only first</td>
+              <td>Medium (300-450 LOC)</td>
+            </tr>
+            <tr>
+              <td>Subtask</td>
+              <td>BILL-4103-A</td>
+              <td>Add transactional dedupe lock around invoice write</td>
+              <td>Backend Engineer</td>
+              <td>Ready</td>
+              <td>Locking strategy documented; contention test case added.</td>
+              <td>No duplicate invoice rows under parallel replay test.</td>
+              <td>Yes</td>
+              <td>Small (&lt;180 LOC)</td>
+            </tr>
+            <tr>
+              <td>Subtask</td>
+              <td>BILL-4103-B</td>
+              <td>Add integration tests for duplicate replay scenarios</td>
+              <td>QA/Backend Engineer</td>
+              <td>Ready</td>
+              <td>Replay fixtures for same event across retry windows prepared.</td>
+              <td>All duplicate replay tests pass; billing totals unchanged after replay.</td>
+              <td>Yes</td>
+              <td>Small (&lt;160 LOC)</td>
+            </tr>
+            <tr>
+              <td>Story</td>
+              <td>BILL-4104</td>
+              <td>Build invoice preview UI with warning and error states</td>
+              <td>Frontend Engineer + UX</td>
+              <td>Ready</td>
+              <td>UX handoff includes loading/empty/mismatch/error states and copy; API response contract stable.</td>
+              <td>Admin sees usage quantity, unit price, subtotal, and reconciliation timestamp; mismatch warning appears when threshold exceeded; error state provides retry guidance.</td>
+              <td>Yes</td>
+              <td>Medium (250-450 LOC)</td>
+            </tr>
+            <tr>
+              <td>Story</td>
+              <td>BILL-4105</td>
+              <td>Process Stripe webhooks with retry-safe handlers</td>
+              <td>Backend Engineer</td>
+              <td>Ready</td>
+              <td>Webhook event matrix approved; retry/backoff policy defined; dead-letter queue path documented.</td>
+              <td>429/5xx responses retry with capped exponential backoff; successful replay does not create duplicate effects; failed terminal events are routed to DLQ with alert.</td>
+              <td>Inspect-only first</td>
+              <td>Medium (300-500 LOC)</td>
+            </tr>
+            <tr>
+              <td>Subtask</td>
+              <td>BILL-4105-A</td>
+              <td>Implement retry scheduler and DLQ routing</td>
+              <td>Backend Engineer</td>
+              <td>Ready</td>
+              <td>Retry cap and jitter parameters approved by engineering lead.</td>
+              <td>Retries stop at configured max and emit terminal-failure metric.</td>
+              <td>Yes</td>
+              <td>Small (&lt;200 LOC)</td>
+            </tr>
+            <tr>
+              <td>Story</td>
+              <td>BILL-4106</td>
+              <td>Add billing reconciliation logs and admin/support visibility</td>
+              <td>Backend Engineer + Support Tools Engineer</td>
+              <td>Ready</td>
+              <td>Required fields list approved (`reconciliation_id`, dedupe reason, excluded late events); support use-cases documented.</td>
+              <td>Every invoice run emits reconciliation record; support can query by invoice ID and see excluded duplicates/late events.</td>
+              <td>Yes</td>
+              <td>Small-Medium (220-350 LOC)</td>
+            </tr>
+            <tr>
+              <td>Story</td>
+              <td>BILL-4107</td>
+              <td>Feature flag controls and staged rollout playbook</td>
+              <td>Engineering Lead + SRE</td>
+              <td>Ready</td>
+              <td>Cohort plan (5/20/50/100) approved; rollback criteria and on-call owner documented.</td>
+              <td>Flag `billing_usage_invoicing_v1` supports tenant targeting; rollout can pause/rollback within 5 minutes; monitoring dashboard linked in runbook.</td>
+              <td>No</td>
+              <td>Small (mostly config/runbook, &lt;150 LOC)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <!-- SECTION: jira-end -->
+
+      <!-- SECTION: ux-start -->
+      <h2>5) UX Handoff: Billing Visibility, Preview, and Error States</h2>
+      <p class="small">UX artifacts define what admins can trust before invoice finalization and what messaging is safe to show.</p>
+
+      <div class="artifacts" aria-label="UX handoff artifacts for billing visibility and preview">
+        <table>
+          <thead>
+            <tr>
+              <th>UX Artifact</th>
+              <th>Concrete Excerpt</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>UX problem statement</td>
+              <td>Admins currently cannot verify usage-driven totals before finalization, causing manual checks and low trust. UX goal: make upcoming invoice composition transparent without implying payment has already occurred.</td>
+            </tr>
+            <tr>
+              <td>Admin billing flow</td>
+              <td>1) Open Billing &gt; Upcoming Invoice. 2) Review usage totals by meter and period. 3) Check \"Last sync\" and reconciliation status. 4) Resolve warnings or wait for delayed sync. 5) Confirm ready state before finalization window.</td>
+            </tr>
+            <tr>
+              <td>Invoice preview states</td>
+              <td><strong>Draft preview:</strong> shows estimated line items only. <strong>Ready preview:</strong> reconciliation status = Complete, no high-severity warnings. <strong>Finalized indicator:</strong> only shown when Stripe invoice state returns finalized/open; copy must switch from \"Estimated\" to \"Finalized by Stripe\".</td>
+            </tr>
+            <tr>
+              <td>Usage reconciliation visibility</td>
+              <td>Preview header includes: total metered units, estimated subtotal, last sync timestamp, reconciliation status (`Complete`, `Pending`, `Needs Review`), and excluded duplicate event count with info tooltip.</td>
+            </tr>
+            <tr>
+              <td>Empty/loading/error states</td>
+              <td><strong>Loading:</strong> skeleton rows + \"Updating usage totals…\". <strong>Empty:</strong> \"No billable usage yet for this period.\" <strong>Error variants:</strong> Stripe unavailable, duplicate usage detected, delayed webhook processing, and permission denied each with distinct remediation text.</td>
+            </tr>
+            <tr>
+              <td>Copy examples</td>
+              <td>\"Estimated total — not charged\"; \"Last synced 2m ago\"; \"Reconciliation pending: webhook delay detected\"; \"Duplicate usage events were excluded automatically\"; \"You don’t have permission to view invoice adjustments. Contact Billing Admin.\"</td>
+            </tr>
+            <tr>
+              <td>Accessibility requirements</td>
+              <td>Status is never color-only; each badge has text label + icon. Error banner uses `role=alert` and receives focus on load. Table supports keyboard navigation and screen-reader headers. Timestamp and currency values use locale-aware formatting and explicit time zone label.</td>
+            </tr>
+            <tr>
+              <td>UX validation checklist</td>
+              <td>Confirm admins can distinguish estimated vs finalized states; confirm warning comprehension in moderated test; verify support can identify delayed webhook vs Stripe outage; ensure no copy claims money charged before Stripe finalized/open state.</td>
+            </tr>
+            <tr>
+              <td>UX failure/rework path</td>
+              <td>If users misinterpret preview as charge confirmation or cannot diagnose warning cause, UX opens rework ticket: update labels/copy, add context tooltip, retest with finance admins, and block rollout increase until comprehension target is met.</td>
+            </tr>
+            <tr>
+              <td>Handoff to engineering</td>
+              <td>Provided: annotated Figma frames, state map, exact copy strings, badge taxonomy, and component behavior notes for loading/empty/error/finalized transitions.</td>
+            </tr>
+            <tr>
+              <td>What AI/Codex must not invent</td>
+              <td>Do not invent new billing statuses, error categories, or charge-confirmation wording. Do not infer payment success from preview data. Use only UX-approved copy/state labels; escalate ambiguous wording to PM+UX.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <!-- SECTION: ux-end -->
+
+      <!-- SECTION: engineering-input-start -->
+      <h2>6) What Engineers Gave to AI/Codex</h2>
+      <p class="small">Engineer-provided guardrails before implementation to keep AI output bounded, testable, and billing-safe.</p>
+
+      <div class="artifacts" aria-label="Engineering bounded instructions to AI/Codex">
+        <table>
+          <thead>
+            <tr>
+              <th>Input Type</th>
+              <th>Concrete Engineering Instruction</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Repo context summary</td>
+              <td>\"Billing feature is tracked in `BILL-4103`. Existing invoice rendering lives in `app/billing/ui/`, usage ingestion in `app/billing/usage/`, and Stripe adapters in `app/integrations/stripe/`. Keep changes story-scoped and avoid cross-module refactors.\"</td>
+            </tr>
+            <tr>
+              <td>Architecture boundaries</td>
+              <td>\"Allowed edit scope for this story: `app/billing/usage/*`, `app/integrations/stripe/invoice_writer.*`, `tests/billing/*`. Inspect-only for `app/auth/*`, `db/schema/*`, `app/subscriptions/*`, and rollout config under `ops/flags/*`.\"</td>
+            </tr>
+            <tr>
+              <td>Stripe integration constraints</td>
+              <td>\"All Stripe-bound usage writes must be idempotent. Use `customer_id:period:usage_event_id` idempotency key. Never change billing semantics, tax/proration behavior, or subscription mapping logic without explicit approval.\"</td>
+            </tr>
+            <tr>
+              <td>Test expectations</td>
+              <td>\"Add or update narrow tests for duplicate usage events, retry replay behavior, and reconciliation logging fields. If no narrow test exists, explain why and identify the smallest safe alternative test path.\"</td>
+            </tr>
+            <tr>
+              <td>Observability requirements</td>
+              <td>\"Emit structured logs with `reconciliation_id`, `usage_event_id`, `dedupe_reason`, retry attempt, and Stripe request outcome. Add/validate metrics: dedupe hit rate, retry count, invoice mismatch warnings.\"</td>
+            </tr>
+            <tr>
+              <td>Security/privacy constraints</td>
+              <td>\"Do not log raw cardholder data, full customer PII, tokens, or secret headers. Preserve existing redaction utilities. Do not alter auth checks or permission middleware.\"</td>
+            </tr>
+            <tr>
+              <td>Stop conditions</td>
+              <td>\"Stop and ask for human input if task requires changing billing semantics, auth behavior, subscription mapping, DB schema, rollout cohorts/flags, or if spec language conflicts with current production behavior.\"</td>
+            </tr>
+            <tr>
+              <td>PR size constraint</td>
+              <td>\"One PR per Jira story. Keep PR target size to ~200-450 LOC excluding fixtures/snapshots. Split follow-up concerns into new stories instead of widening scope.\"</td>
+            </tr>
+            <tr>
+              <td>Example Codex prompt (bounded story)</td>
+              <td><strong>Prompt:</strong> \"Implement `BILL-4103` only. You may edit `app/billing/usage/dedupe_service.rb`, `app/integrations/stripe/invoice_writer.rb`, and `tests/billing/test_usage_dedupe.rb`. Add idempotency enforcement and duplicate-event protection for Stripe invoice item writes. Keep billing formula unchanged. Add tests for duplicate replay and retry replay. Run the narrowest billing test command and report results.\"</td>
+            </tr>
+            <tr>
+              <td>Example Codex inspect-only prompt (risky billing logic)</td>
+              <td><strong>Prompt:</strong> \"Inspect-only: review current proration and subscription mapping paths affecting usage invoicing. Read `app/subscriptions/*`, `app/billing/proration/*`, and recent billing diffs. Do not edit files. Summarize where changing dedupe logic could alter charge amounts or timing, and list questions needing PM/finance decision before implementation.\"</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <!-- SECTION: engineering-input-end -->
+
+      <!-- SECTION: ai-pr-start -->
+      <h2>7) What AI/Codex Gave Back in the PR</h2>
+      <p class="small">Draft PR artifact for one bounded story. This is not final approval and requires engineer review before merge.</p>
+
+      <div class="artifacts" aria-label="AI generated draft PR artifact">
+        <table>
+          <thead>
+            <tr>
+              <th>Draft PR Field</th>
+              <th>Example for BILL-4103</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>PR title</td>
+              <td><code>[DRAFT] BILL-4103: Enforce idempotency and duplicate usage-event prevention for Stripe invoice writes</code></td>
+            </tr>
+            <tr>
+              <td>Branch name</td>
+              <td><code>feature/BILL-4103-idempotent-usage-dedupe</code></td>
+            </tr>
+            <tr>
+              <td>Linked Jira story</td>
+              <td><code>BILL-4103</code> — Enforce idempotency and duplicate usage-event prevention for invoice item creation.</td>
+            </tr>
+            <tr>
+              <td>Scope summary</td>
+              <td>Implements idempotency key enforcement and duplicate-event guard for Stripe-bound invoice item writes. Adds reconciliation logging fields for dedupe outcomes. Keeps existing billing formulas and subscription mapping unchanged.</td>
+            </tr>
+            <tr>
+              <td>Files changed (example)</td>
+              <td><code>app/billing/usage/dedupe_service.rb</code><br><code>app/integrations/stripe/invoice_writer.rb</code><br><code>app/billing/reconciliation_logger.rb</code><br><code>tests/billing/test_usage_dedupe.rb</code><br><code>tests/integrations/stripe/test_invoice_writer_retries.rb</code></td>
+            </tr>
+            <tr>
+              <td>Test plan</td>
+              <td>1) Replay same <code>usage_event_id</code> twice and assert single invoice item. 2) Run parallel replay to assert duplicate prevention under contention. 3) Simulate Stripe 429/500 then success and assert retry behavior does not double-write. 4) Verify reconciliation logs include dedupe reason and reconciliation ID.</td>
+            </tr>
+            <tr>
+              <td>Risks and assumptions</td>
+              <td><strong>Assumptions:</strong> upstream event IDs are globally unique per source and billing period boundaries are already validated. <strong>Risks:</strong> high retry volume may delay reconciliation freshness; delayed webhook completion can temporarily increase mismatch warnings.</td>
+            </tr>
+            <tr>
+              <td>AI self-reported stop condition check</td>
+              <td><strong>Checked:</strong> no changes made to auth, subscription mapping, DB schema, rollout config, or billing formulas. <strong>Stop trigger status:</strong> no unresolved billing-semantics ambiguity encountered; if proration behavior needs change, handoff required before code changes.</td>
+            </tr>
+            <tr>
+              <td>PR checklist</td>
+              <td>[x] Story scope only (`BILL-4103`)<br>[x] Idempotency key enforced on Stripe-bound writes<br>[x] Duplicate replay tests added<br>[x] Retry replay test added<br>[x] Reconciliation logging updated<br>[ ] Engineer validation of billing correctness pending<br>[ ] Product/finance validation of invoice outcomes pending</td>
+            </tr>
+            <tr>
+              <td>Example implementation summary</td>
+              <td>Added a pre-write dedupe check keyed by <code>customer_id:period:usage_event_id</code> and a guarded write path. If duplicate detected, write is skipped and reconciliation entry logs <code>dedupe_reason=duplicate_event_id</code>. Retry path preserves idempotency key across attempts.</td>
+            </tr>
+            <tr>
+              <td>Example generated tests</td>
+              <td><code>test_prevents_duplicate_invoice_item_on_replayed_usage_event</code><br><code>test_parallel_replay_creates_single_invoice_item</code><br><code>test_retry_on_429_then_500_then_success_without_double_write</code><br><code>test_reconciliation_log_includes_reconciliation_id_and_dedupe_reason</code></td>
+            </tr>
+            <tr>
+              <td>Not included in this draft PR</td>
+              <td>No changes to invoice preview UX, no rollout/flag config updates, no schema migrations, no auth/permission behavior changes, no subscription mapping refactors, and no claim of final billing correctness without human validation.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <!-- SECTION: ai-pr-end -->
+
+      <!-- SECTION: engineer-revisions-start -->
+      <h2>8) What Engineers Changed After AI/Codex</h2>
+      <p class="small">Human review loop for draft PR <code>[DRAFT] BILL-4103</code>, including required corrections before approval.</p>
+
+      <div class="artifacts" aria-label="Engineer revision loop after AI draft PR">
+        <table>
+          <thead>
+            <tr>
+              <th>Revision Stage</th>
+              <th>Concrete Review/Change Artifact</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Engineer review comments</td>
+              <td><strong>Blocking comment:</strong> \"Idempotency key currently includes request timestamp. Retries generate a different key and can double-write invoice items.\"<br><strong>Required key:</strong> deterministic key must be based on <code>account_id + usage_period + source_event_id + metric_type</code>.<br><strong>Additional concern:</strong> out-of-order event arrival is not covered by tests.</td>
+            </tr>
+            <tr>
+              <td>Required changes</td>
+              <td>1) Remove timestamp from idempotency key generation. 2) Persist canonical key in retry path unchanged. 3) Add tests for duplicate replay, retry replay, and out-of-order events in same period. 4) Update PR description with explicit remaining risk on delayed upstream events.</td>
+            </tr>
+            <tr>
+              <td>AI follow-up changes</td>
+              <td>AI revised dedupe helper to use deterministic key fields only and updated retry worker to reuse original idempotency key. AI added test cases for duplicate replay and retry behavior and updated reconciliation logs to include key fingerprint for traceability.</td>
+            </tr>
+            <tr>
+              <td>Human-authored changes</td>
+              <td>Engineer manually added out-of-order arrival test scenarios and tightened assertion ordering for period-bucket aggregation. Engineer also rewrote one ambiguous AI-generated log message to avoid implying billing correctness before validation.</td>
+            </tr>
+            <tr>
+              <td>Final PR delta</td>
+              <td><strong>Before review:</strong> timestamp-derived key, partial retry coverage, no out-of-order tests.<br><strong>After revisions:</strong> deterministic key (<code>account_id:usage_period:source_event_id:metric_type</code>), retry-safe key reuse, expanded duplicate/retry/out-of-order coverage, clarified logging language.</td>
+            </tr>
+            <tr>
+              <td>Final reviewer decision</td>
+              <td><strong>Decision:</strong> Approved with conditions met for story scope.<br><strong>Gate note:</strong> merge allowed, but billing correctness still requires staged rollout validation and finance spot-check before full exposure.</td>
+            </tr>
+            <tr>
+              <td>PR description update by engineer</td>
+              <td>\"Remaining risk: delayed webhook completion can temporarily produce mismatch warnings in invoice preview; no evidence of duplicate charge creation after deterministic key fix, but production cohort monitoring required.\"</td>
+            </tr>
+            <tr>
+              <td>Lessons folded back into spec/tests</td>
+              <td>Spec v1.1 updated to mandate deterministic idempotency key components and forbid time-derived entropy in billing dedupe keys. Test strategy updated with required suite: duplicate replay, retry replay, out-of-order arrival, and reconciliation log integrity checks.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <!-- SECTION: engineer-revisions-end -->
+
+      <!-- SECTION: rollout-start -->
+      <h2>9) Flagged Deploy, Staged Rollout, and Production Validation</h2>
+      <p class="small">Merge is not release. Deploy is not exposure. Customer impact is controlled only through feature-flag ramp and validation gates.</p>
+
+      <div class="artifacts" aria-label="Rollout strategy and production validation for usage-based invoicing">
+        <table>
+          <thead>
+            <tr>
+              <th>Rollout Stage</th>
+              <th>Concrete Plan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Feature flag strategy</td>
+              <td>Code is merged and deployed with <code>billing_usage_invoicing_v1=false</code> by default. Exposure is tenant-scoped via allowlist cohorts. Kill switch can disable new usage-to-invoice writes within 5 minutes.</td>
+            </tr>
+            <tr>
+              <td>Internal dogfood phase</td>
+              <td>Enable for internal finance/test tenants only (0% external). Validate invoice preview clarity, reconciliation logs, and support runbook usability before any customer exposure.</td>
+            </tr>
+            <tr>
+              <td>5% customer canary</td>
+              <td>Enable for low-risk customer segment (stable usage patterns, support contact coverage). Daily finance spot-check: sampled invoice totals vs expected usage totals. No expansion if mismatch rate &gt;0.5%.</td>
+            </tr>
+            <tr>
+              <td>25% ramp</td>
+              <td>Expand to mixed-segment cohort after 72 hours of stable canary metrics. Require: duplicate prevention incidents = 0, Stripe retry backlog below threshold, and support ticket trend within baseline.</td>
+            </tr>
+            <tr>
+              <td>100% rollout criteria</td>
+              <td>Proceed only if 7-day trend shows invoice correction rate &lt;0.5%, no Sev-1/Sev-2 billing incidents, reconciliation completeness &gt;99.9%, and PM + Engineering + Support signoff recorded.</td>
+            </tr>
+            <tr>
+              <td>Rollback criteria</td>
+              <td>Immediate rollback to prior cohort on any of: duplicate charge risk, unexplained invoice drift, retry queue saturation, Stripe error burst, or support escalation spike. Open hotfix story and incident ticket within same hour.</td>
+            </tr>
+            <tr>
+              <td>Monitoring dashboard examples</td>
+              <td><strong>Dashboard A:</strong> \"Usage Invoicing Health\" (dedupe hit rate, retry attempts, failed writes, queue depth).<br><strong>Dashboard B:</strong> \"Billing Accuracy\" (preview-final mismatch %, correction rate, excluded duplicate count).<br><strong>Dashboard C:</strong> \"Customer Impact\" (billing-related support tickets, SLA response time, affected tenant count).</td>
+            </tr>
+            <tr>
+              <td>Customer support readiness</td>
+              <td>Support brief includes known warning states (Stripe unavailable, delayed webhook, duplicate exclusion, permission issue), triage scripts, escalation path, and reconciliation lookup steps by invoice ID.</td>
+            </tr>
+            <tr>
+              <td>Release validation checklist</td>
+              <td>[ ] Merge complete and deploy verified<br>[ ] Flag remains off by default after deploy<br>[ ] Dogfood validation complete<br>[ ] Canary metrics within thresholds<br>[ ] Finance sample reconciliation approved<br>[ ] Support readiness confirmed<br>[ ] Rollback drill completed in staging<br>[ ] Signoff captured in release gate ticket</td>
+            </tr>
+            <tr>
+              <td>Failure path example</td>
+              <td>At 25% ramp, delayed webhook retries create temporary invoice drift alert for 3 tenants. Action: pause ramp, rollback to 5%, ship hotfix for retry backoff tuning and out-of-order handling, re-run finance validation before resuming.</td>
+            </tr>
+            <tr>
+              <td>Post-release spec update trigger</td>
+              <td>Any rollback/hotfix, threshold breach, or new support failure mode triggers spec update (v1.x) plus mandatory test additions for the observed failure class before next ramp increase.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <!-- SECTION: rollout-end -->
+    </section>
+    <!-- SECTION: lifecycle-end -->
+
+    <section class="section placeholder" id="next-sections">
+      <h2>Next Sections (Not Implemented in This Pass)</h2>
+      <p class="small">Reserved for later build-out: seatbelt layers, merge-vs-release controls, role swimlanes, artifact templates, and release/incident operating checklists.</p>
+    </section>
+  </main>
+</body>
+</html>
