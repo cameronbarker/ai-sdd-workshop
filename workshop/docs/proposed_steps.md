@@ -12,6 +12,11 @@ GitHub Spec Kit, Jira, GitHub, Claude Code CLI, Google.
 Stack:
 Node sandbox app with mock Stripe usage-based invoicing.
 
+Session assumptions:
+- Single-session workshop.
+- Artifacts are rough but usable.
+- Optimize flow over polish.
+
 Create:
 1. docs/workshop/facilitator-guide.md
 2. docs/workshop/participant-guide.md
@@ -24,70 +29,23 @@ Create:
 9. docs/workshop/prompts/spec-kit-prompts.md
 10. docs/workshop/prompts/claude-code-prompts.md
 
-Also inspect the repo and report whether a sandbox Node app already exists. If not, propose the smallest repo structure but do not build it yet unless already obvious and safe.
-
-Workshop goal:
-Pods run the full process end-to-end and reach the Release Decision Gate with real PRs merged in a sandbox.
+Also inspect the repo and report whether a sandbox Node app already exists. If not, propose the smallest repo structure but do not build it yet.
 
 Constraints:
 - Use mock Stripe only.
 - No real secrets, API keys, billing systems, auth systems, payment systems, or production integrations.
-- Rough artifacts are fine.
-- Optimize for flow over polish.
 
 Output:
 - Files created
 - Assumptions
 - Missing prep items
+- Tooling fallback notes
 - Recommended next prompt
 
-
 Mode: Edit
 
 Goal:
-Create a minimal Node sandbox app for the workshop.
-
-App purpose:
-Mock Stripe Billing usage-based invoicing workflow.
-
-Minimum app capabilities:
-1. Accept mock usage events.
-2. Deduplicate usage events.
-3. Generate invoice preview from mock usage totals.
-4. Simulate mock Stripe invoice write.
-5. Expose fake feature flag behavior.
-6. Emit simple reconciliation logs.
-7. Include tests that participants can extend.
-
-Suggested endpoints:
-- POST /usage-events
-- GET /invoice-preview/:accountId
-- POST /mock-stripe/invoice-items
-- GET /reconciliation/:accountId
-
-Constraints:
-- Mock Stripe only.
-- No real Stripe SDK unless explicitly mocked and harmless.
-- No real credentials.
-- No database required unless repo already has one; in-memory or JSON store is acceptable.
-- Keep code intentionally small and workshop-friendly.
-- Include README instructions.
-
-Validation:
-Run npm install only if package setup requires it and is safe.
-Run the narrowest test command.
-
-Output:
-- Files changed
-- How to run app
-- How to run tests
-- Workshop limitations
-
-
-Mode: Edit
-
-Goal:
-Prepare the Phase 1 workshop materials for Problem → Spec using GitHub Spec Kit.
+Prepare Phase 1 workshop materials for Problem -> Spec using GitHub Spec Kit.
 
 Create or update:
 docs/workshop/phases/01-problem-to-spec.md
@@ -95,7 +53,7 @@ docs/workshop/phases/01-problem-to-spec.md
 Include:
 - Facilitator instructions
 - Participant instructions
-- Timebox
+- Timebox (40 minutes target)
 - Pod roles: PM leads, UX and Eng contribute
 - Starting product brief
 - Spec Kit command to run:
@@ -104,6 +62,7 @@ Include:
 - Expected output
 - Spec approval checklist
 - Common failure modes
+- Stop condition
 
 Feature:
 Mock Stripe Billing usage-based invoicing.
@@ -124,6 +83,9 @@ Constraints:
 - Keep this workshop artifact rough and usable.
 - Do not modify app code.
 
+Fallback:
+If `/speckit.specify` fails, run the manual equivalent prompt from `docs/workshop/prompts/spec-kit-prompts.md` and continue.
+
 Mode: Edit
 
 Goal:
@@ -134,6 +96,7 @@ docs/workshop/phases/015-clarify-spec.md
 
 Include:
 - Why this phase exists
+- Timebox (25 minutes target)
 - Spec Kit command:
   /speckit.clarify
 - Exact prompt focused on billing ambiguity, UX states, idempotency, rollout safety, and supportability
@@ -150,6 +113,9 @@ Constraints:
 - Do not modify app code.
 - Keep workshop flow practical.
 
+Fallback:
+If `/speckit.clarify` fails, use manual clarification prompts and preserve the same outputs.
+
 Mode: Edit
 
 Goal:
@@ -161,6 +127,7 @@ docs/workshop/phases/02-technical-plan.md
 Include:
 - Facilitator instructions
 - Participant instructions
+- Timebox (35 minutes target)
 - Spec Kit command:
   /speckit.plan
 - Exact plan prompt for a Node sandbox app
@@ -185,6 +152,9 @@ Success output:
 - Risk list
 - Implementation boundaries
 
+Fallback:
+If `/speckit.plan` fails, use manual plan prompts and keep plan-only guardrails.
+
 Mode: Edit
 
 Goal:
@@ -194,6 +164,7 @@ Create or update:
 docs/workshop/phases/03-tasks-to-jira.md
 
 Include:
+- Timebox (35 minutes target)
 - Spec Kit command:
   /speckit.tasks
 - Optional command:
@@ -215,15 +186,19 @@ Success output:
 - Each story has acceptance criteria and DoR
 - Each pod selects one story
 
+Fallback:
+If `/speckit.tasks` fails, derive stories manually from approved spec + plan.
+
 Mode: Edit
 
 Goal:
-Prepare Phase 4 workshop materials for Claude Code CLI implementation and GitHub PR creation.
+Prepare Phase 4 workshop materials for Claude Code CLI implementation and GitHub PR creation, and execute one bounded story per pod.
 
 Create or update:
 docs/workshop/phases/04-implementation-and-pr.md
 
 Include:
+- Timebox (90 minutes target)
 - How to select one Jira story
 - How to create a branch
 - Claude Code CLI prompt template
@@ -244,9 +219,24 @@ Include these constraints:
 - No auth/payment/schema/infra changes.
 - Tests required or explain why not.
 
+If sandbox app is missing, build minimal Node app with:
+- POST /usage-events
+- GET /invoice-preview/:accountId
+- POST /mock-stripe/invoice-items
+- GET /reconciliation/:accountId
+
+Minimum capabilities:
+- Accept mock usage events
+- Deduplicate usage events
+- Generate invoice preview
+- Simulate mock Stripe write
+- Fake feature flag behavior
+- Reconciliation logs
+- Extendable tests
+
 Success output:
 - Working local code
-- Tests run
+- Tests run (or test gap documented)
 - GitHub PR opened
 - PR linked to Jira story
 
@@ -259,11 +249,11 @@ Create or update:
 docs/workshop/phases/05-pr-review-and-revisions.md
 
 Include:
+- Timebox (55 minutes target)
 - Cross-pod review process
 - Reviewer checklist
 - Claude-assisted review prompt
 - Required review outcomes
-- At least one requested change per PR
 - How to distinguish AI fixes vs human fixes
 - Merge criteria
 - Common risks to look for
@@ -279,9 +269,14 @@ Review focus:
 - Logging/reconciliation
 - UX state correctness
 
+Rule for review outcome:
+- Require one substantive outcome per PR:
+  - at least one concrete requested change addressed, or
+  - explicit reviewer rationale that no changes are needed.
+
 Success output:
 - PR reviewed
-- At least one concrete revision made
+- Revision evidence captured
 - PR approved
 - PR merged
 
@@ -294,6 +289,7 @@ Create or update:
 docs/workshop/phases/06-release-decision-gate.md
 
 Include:
+- Timebox (25 minutes target)
 - Release decision checklist
 - Fake feature flag validation
 - Mock rollout checklist
@@ -323,6 +319,7 @@ Create or update:
 docs/workshop/phases/07-retro-and-use-case-update.md
 
 Include:
+- Timebox (25 minutes target)
 - Retro prompts
 - Evidence collection checklist
 - What to capture from each pod:
